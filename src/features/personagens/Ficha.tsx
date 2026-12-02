@@ -30,6 +30,7 @@ import {
   setTechniqueLevel,
   updateCharacter,
 } from "./api";
+import { Caderno } from "./Caderno";
 import {
   ABORDAGENS,
   ANTECEDENTES,
@@ -95,6 +96,12 @@ function Marca({
 
   function mostrar(e: any) {
     if (!dica) return;
+    // no celular não existe "passar o mouse": não monta a dica
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(hover: none)").matches
+    )
+      return;
     const ev = e?.nativeEvent ?? e;
     setPos({
       x: (ev?.clientX ?? ev?.pageX ?? 0) + 8,
@@ -322,7 +329,7 @@ export function FichaPersonagem({
   const [movs, setMovs] = useState<CharacterMove[]>([]);
   const [movsManual, setMovsManual] = useState<PlaybookMove[]>([]);
   const [tecs, setTecs] = useState<CharacterTechnique[]>([]);
-  const [aba, setAba] = useState<1 | 2 | 3>(1);
+  const [aba, setAba] = useState<1 | 2 | 3 | 4>(1);
   const [editaCentro, setEditaCentro] = useState(false);
   const [erro, setErro] = useState("");
 
@@ -394,9 +401,17 @@ export function FichaPersonagem({
   // Marcar/desmarcar um movimento do manual (como as caixinhas da ficha).
   async function alternarMovimento(m: PlaybookMove) {
     const tem = movs.find((x) => x.move.id === m.id);
-    const r = tem
-      ? await removeCharacterMove(tem.id)
-      : await addCharacterMove(c!.id, m.id, "proprio");
+    if (tem) {
+      // desmarcar: some da tela na hora
+      setMovs((l) => l.filter((x) => x.id !== tem.id));
+      const r = await removeCharacterMove(tem.id);
+      if (!r.ok) {
+        setErro(r.error);
+        carregar();
+      }
+      return;
+    }
+    const r = await addCharacterMove(c!.id, m.id, "proprio");
     if (!r.ok) setErro(r.error);
     carregar();
   }
@@ -406,28 +421,41 @@ export function FichaPersonagem({
   return (
     <Screen wide>
       <Btn label="‹ Voltar" variant="ghost" onPress={onBack} />
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <Btn
-            label="Manual"
-            variant={aba === 1 ? "primary" : "ghost"}
-            onPress={() => setAba(1)}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Btn
-            label="Técnicas"
-            variant={aba === 2 ? "primary" : "ghost"}
-            onPress={() => setAba(2)}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Btn
-            label="Combate"
-            variant={aba === 3 ? "primary" : "ghost"}
-            onPress={() => setAba(3)}
-          />
-        </View>
+      {/* abas: texto pequeno, sem espaçamento e sem quebrar palavra (cabe no celular) */}
+      <View style={{ flexDirection: "row", gap: 6 }}>
+        {(
+          [
+            [1, "Manual"],
+            [2, "Técnicas"],
+            [3, "Combate"],
+            ...(session?.user.id === c.player_id ? [[4, "Anotações"]] : []),
+          ] as [1 | 2 | 3 | 4, string][]
+        ).map(([n, nome]) => (
+          <Pressable
+            key={n}
+            onPress={() => setAba(n)}
+            style={{
+              flex: 1,
+              paddingVertical: 10,
+              alignItems: "center",
+              borderWidth: 1,
+              borderColor: aba === n ? colors.accent : colors.border,
+              backgroundColor: aba === n ? colors.accent : "transparent",
+            }}
+          >
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{
+                color: aba === n ? colors.onAccent : colors.text,
+                fontWeight: "700",
+                fontSize: 13,
+              }}
+            >
+              {nome}
+            </Text>
+          </Pressable>
+        ))}
       </View>
       <ErrorText>{erro}</ErrorText>
 
@@ -775,9 +803,12 @@ export function FichaPersonagem({
                     label={`${m.move.name} (de ${m.move.playbook?.name ?? "outro manual"})`}
                     disabled={!pode}
                     onPress={async () => {
+                      setMovs((l) => l.filter((x) => x.id !== m.id));
                       const r = await removeCharacterMove(m.id);
-                      if (!r.ok) setErro(r.error);
-                      carregar();
+                      if (!r.ok) {
+                        setErro(r.error);
+                        carregar();
+                      }
                     }}
                   />
                   <TextoRegra texto={m.move.body} />
@@ -979,9 +1010,22 @@ export function FichaPersonagem({
                             key={l}
                             disabled={!pode}
                             onPress={async () => {
+                              // marca na tela na hora; se o banco recusar, volta
+                              const antigo = t.level;
+                              setTecs((l) =>
+                                l.map((x) =>
+                                  x.id === t.id ? { ...x, level: i + 1 } : x,
+                                ),
+                              );
                               const r = await setTechniqueLevel(t.id, i + 1);
-                              if (!r.ok) setErro(r.error);
-                              carregar();
+                              if (!r.ok) {
+                                setErro(r.error);
+                                setTecs((l) =>
+                                  l.map((x) =>
+                                    x.id === t.id ? { ...x, level: antigo } : x,
+                                  ),
+                                );
+                              }
                             }}
                             style={{
                               width: 26,
@@ -1036,9 +1080,12 @@ export function FichaPersonagem({
                     <Text
                       style={{ color: colors.danger }}
                       onPress={async () => {
+                        setTecs((l) => l.filter((x) => x.id !== t.id));
                         const r = await removeTechnique(t.id);
-                        if (!r.ok) setErro(r.error);
-                        carregar();
+                        if (!r.ok) {
+                          setErro(r.error);
+                          carregar();
+                        }
                       }}
                     >
                       Remover técnica
@@ -1064,6 +1111,9 @@ export function FichaPersonagem({
       )}
       {aba === 3 && (
         <PaginaCombate c={c} tecs={tecs} pode={pode} salvar={salvar} />
+      )}
+      {aba === 4 && session?.user.id === c.player_id && (
+        <Caderno charId={c.id} />
       )}
       {pode && <Btn label="Apagar ficha" variant="danger" onPress={apagar} />}
     </Screen>

@@ -36,7 +36,7 @@ export default function Login() {
 
   return (
     <Screen>
-      <Title>Avatar Legends</Title>
+      <Title>As Grandes Fichas</Title>
       <Muted>{modo === 'entrar' ? 'Entre na sua conta.' : 'Crie a sua conta de jogador.'}</Muted>
 
       {modo === 'criar' && <Field placeholder="Seu nome" value={nome} onChangeText={setNome} />}

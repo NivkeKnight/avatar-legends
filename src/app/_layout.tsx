@@ -1,18 +1,36 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+// Raiz do site: fornece o login para todas as telas e aplica a proteção de rotas.
+import { SessionProvider, useProtectedRoute } from '@/features/auth';
+import { colors, fonts, FONTES_URL } from '@/theme';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+function Navegador() {
+  useProtectedRoute();
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
+}
 
-SplashScreen.preventAutoHideAsync();
+// Na web, carrega as fontes (Cinzel nos títulos, Crimson Pro no texto).
+function useFontes() {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = FONTES_URL;
+    document.head.appendChild(link);
+    const st = document.createElement('style');
+    st.textContent = `body, body * { font-family: ${fonts.corpo}; } body { background: ${colors.bg}; }`;
+    document.head.appendChild(st);
+  }, []);
+}
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  useFontes();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SessionProvider>
+      <StatusBar style="light" />
+      <Navegador />
+    </SessionProvider>
   );
 }

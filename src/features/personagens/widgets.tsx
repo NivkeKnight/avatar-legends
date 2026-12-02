@@ -367,112 +367,168 @@ export function TextoTraco({
     .replace(/([.!])\s+(?=[^.?!\n]*\?)/g, "$1\n") // quebra antes de pergunta
     .replace(/\s+(Escolha \d+ estilos)/g, "\n$1")
     .replace(/\s+((?:Ganhe|Gaste) 1-Time quando\.*)/g, "\n$1\n")
-    .replace(/\s+(\p{Lu}\p{L}+): (?=\.\.\.)/gu, "\n$1: ");
+    .replace(/\s+(\p{Lu}\p{L}+): (?=\.\.\.)/gu, "\n$1: ")
+    // título em maiúsculas colado no texto ("DESCONECTADA Seu equilíbrio...")
+    .replace(
+      /\n([A-ZÀ-Ý]{4,}(?: [A-ZÀ-Ý]{2,})*) (?=[A-ZÀ-Ý][a-zà-ú])/g,
+      "\n$1\n",
+    );
   const linhas = t
     .split("\n")
     .map((x) => x.trim())
     .filter(Boolean);
   const base = { color: colors.muted, fontSize: 15, lineHeight: 21 } as const;
 
+  const ehTitulo = (l: string) =>
+    /^[A-ZÀ-Ý0-9][A-ZÀ-Ý0-9 ,'’()/-]{3,60}$/.test(l);
+
+  const renderLinha = (l: string, i: number) => {
+    if (l === "¶")
+      return (
+        <TextInput
+          key={i}
+          defaultValue={respostas["r" + i] ?? ""}
+          editable={!disabled}
+          placeholder="escreva aqui"
+          placeholderTextColor={colors.border}
+          onEndEditing={(e) => {
+            const v = e.nativeEvent.text;
+            if (v !== (respostas["r" + i] ?? ""))
+              onChange?.({ marcas, respostas: { ...respostas, ["r" + i]: v } });
+          }}
+          style={{
+            color: colors.text,
+            fontSize: 15,
+            paddingVertical: 4,
+            marginBottom: 8,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.border,
+          }}
+        />
+      );
+    if (/^Escolha \d+ estilos/.test(l))
+      return (
+        <Text
+          key={i}
+          style={{
+            ...base,
+            color: colors.accent,
+            fontWeight: "700",
+            marginTop: 12,
+          }}
+        >
+          {l}
+        </Text>
+      );
+    if (/^(Ganhe|Gaste) 1-Time/.test(l))
+      return (
+        <Text
+          key={i}
+          style={{ ...base, color: colors.text, fontStyle: "italic" }}
+        >
+          {l}
+        </Text>
+      );
+    const est = l.match(/^(\p{Lu}\p{L}+): (.*)$/su);
+    if (est) {
+      const nome = est[1];
+      const on = !!marcas[nome];
+      return (
+        <Pressable
+          key={i}
+          disabled={disabled}
+          onPress={() =>
+            onChange?.({ respostas, marcas: { ...marcas, [nome]: !on } })
+          }
+          style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}
+        >
+          <View
+            style={{
+              width: 14,
+              height: 14,
+              marginTop: 4,
+              borderWidth: 1,
+              borderColor: colors.accent,
+              backgroundColor: on ? colors.accent : "transparent",
+            }}
+          />
+          <Text style={{ ...base, flex: 1 }}>
+            <Text style={{ color: colors.text, fontWeight: "700" }}>
+              {nome}:{" "}
+            </Text>
+            {est[2]}
+          </Text>
+        </Pressable>
+      );
+    }
+    const q = l.match(/^(.*?\?(?:\s*\([^)]*\):?)?)\s*(.*)$/s);
+    if (q)
+      return (
+        <Text key={i} style={base}>
+          <Text style={{ color: colors.text, fontWeight: "700" }}>{q[1]} </Text>
+          {q[2]}
+        </Text>
+      );
+    // item de lista: bolinha dourada e texto recuado
+    if (l.startsWith("•"))
+      return (
+        <View key={i} style={{ flexDirection: "row", gap: 8, paddingLeft: 4 }}>
+          <Text style={{ ...base, color: colors.accent }}>•</Text>
+          <Text style={{ ...base, flex: 1, color: colors.text }}>
+            {l.replace(/^•\s*/, "")}
+          </Text>
+        </View>
+      );
+    return (
+      <Text key={i} style={base}>
+        {l}
+      </Text>
+    );
+  };
+
+  // Agrupa em blocos: o texto de abertura (ambientação) e uma caixa por título.
+  const blocos: { titulo?: string; itens: { l: string; i: number }[] }[] = [
+    { itens: [] },
+  ];
+  linhas.forEach((l, i) => {
+    if (ehTitulo(l) && l !== "¶") blocos.push({ titulo: l, itens: [] });
+    else blocos[blocos.length - 1].itens.push({ l, i });
+  });
+
   return (
-    <View style={{ gap: 6 }}>
-      {linhas.map((l, i) => {
-        if (l === "¶")
-          return (
-            <TextInput
-              key={i}
-              defaultValue={respostas["r" + i] ?? ""}
-              editable={!disabled}
-              placeholderTextColor={colors.border}
-              onEndEditing={(e) => {
-                const v = e.nativeEvent.text;
-                if (v !== (respostas["r" + i] ?? ""))
-                  onChange?.({
-                    marcas,
-                    respostas: { ...respostas, ["r" + i]: v },
-                  });
-              }}
-              style={{
-                color: colors.text,
-                fontSize: 15,
-                paddingVertical: 4,
-                marginBottom: 8,
-                borderBottomWidth: 1,
-                borderBottomColor: colors.border,
-              }}
-            />
-          );
-        if (/^Escolha \d+ estilos/.test(l))
-          return (
+    <View style={{ gap: 10 }}>
+      {blocos.map((bl, k) =>
+        bl.titulo ? (
+          <View
+            key={k}
+            style={{
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderLeftWidth: 3,
+              borderLeftColor: colors.accent,
+              backgroundColor: "#1d1611",
+              padding: 12,
+              gap: 8,
+            }}
+          >
             <Text
-              key={i}
               style={{
-                ...base,
                 color: colors.accent,
                 fontWeight: "700",
-                marginTop: 12,
+                fontSize: 15,
+                letterSpacing: 1,
               }}
             >
-              {l}
+              {bl.titulo}
             </Text>
-          );
-        if (/^(Ganhe|Gaste) 1-Time/.test(l))
-          return (
-            <Text
-              key={i}
-              style={{ ...base, color: colors.text, fontStyle: "italic" }}
-            >
-              {l}
-            </Text>
-          );
-        const est = l.match(/^(\p{Lu}\p{L}+): (.*)$/su);
-        if (est) {
-          const nome = est[1];
-          const on = !!marcas[nome];
-          return (
-            <Pressable
-              key={i}
-              disabled={disabled}
-              onPress={() =>
-                onChange?.({ respostas, marcas: { ...marcas, [nome]: !on } })
-              }
-              style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}
-            >
-              <View
-                style={{
-                  width: 14,
-                  height: 14,
-                  marginTop: 4,
-                  borderWidth: 1,
-                  borderColor: colors.accent,
-                  backgroundColor: on ? colors.accent : "transparent",
-                }}
-              />
-              <Text style={{ ...base, flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: "700" }}>
-                  {nome}:{" "}
-                </Text>
-                {est[2]}
-              </Text>
-            </Pressable>
-          );
-        }
-        const q = l.match(/^(.*?\?(?:\s*\([^)]*\):?)?)\s*(.*)$/s);
-        if (q)
-          return (
-            <Text key={i} style={base}>
-              <Text style={{ color: colors.text, fontWeight: "700" }}>
-                {q[1]}{" "}
-              </Text>
-              {q[2]}
-            </Text>
-          );
-        return (
-          <Text key={i} style={base}>
-            {l}
-          </Text>
-        );
-      })}
+            {bl.itens.map(({ l, i }) => renderLinha(l, i))}
+          </View>
+        ) : bl.itens.length ? (
+          <View key={k} style={{ gap: 6 }}>
+            {bl.itens.map(({ l, i }) => renderLinha(l, i))}
+          </View>
+        ) : null,
+      )}
     </View>
   );
 }

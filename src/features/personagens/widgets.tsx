@@ -389,7 +389,6 @@ export function TextoTraco({
           key={i}
           defaultValue={respostas["r" + i] ?? ""}
           editable={!disabled}
-          placeholder="escreva aqui"
           placeholderTextColor={colors.border}
           onEndEditing={(e) => {
             const v = e.nativeEvent.text;
@@ -548,6 +547,19 @@ const EXTRAS: Record<
     antes?: boolean;
   }
 > = {
+  martelo: {
+    chave: "meta",
+    titulo: "Meta com seu adversário (escolha uma)",
+    max: 1,
+    opcoes: [
+      "Capturar",
+      "Descredibilizar",
+      "Expor",
+      "Conter",
+      "Exilar",
+      "Tirar do poder",
+    ],
+  },
   subversivo: {
     chave: "habitos",
     titulo: "Maus Hábitos (escolha 4)",

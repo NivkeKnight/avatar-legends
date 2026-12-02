@@ -152,7 +152,6 @@ export function Caderno({ charId }: { charId: string }) {
         <CampoAuto
           multiline
           value={nota.content}
-          placeholder="Escreva aqui..."
           onSave={(v) => salvar(nota, { content: v })}
         />
         <Muted>Só você vê. Salva sozinho enquanto você escreve.</Muted>

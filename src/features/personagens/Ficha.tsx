@@ -758,6 +758,15 @@ export function FichaPersonagem({
                       salvar({ trait_data: { ...c.trait_data, valor: v } })
                     }
                   />
+                  <ExtrasTraco
+                    posicao="antes"
+                    slug={pb.slug}
+                    dados={c.trait_data}
+                    disabled={!pode}
+                    onChange={(d) =>
+                      salvar({ trait_data: { ...c.trait_data, ...d } })
+                    }
+                  />
                   <TextoTraco
                     texto={pb.trait_text}
                     dados={c.trait_data}

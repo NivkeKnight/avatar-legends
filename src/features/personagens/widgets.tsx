@@ -543,8 +543,30 @@ const EXTRAS: Record<
     max: number;
     opcoes: string[];
     faixa?: number;
+    intro?: string;
+    nota?: string;
+    antes?: boolean;
   }
 > = {
+  subversivo: {
+    chave: "habitos",
+    titulo: "Maus Hábitos (escolha 4)",
+    max: 4,
+    antes: true,
+    intro:
+      "Você adquiriu alguns maus hábitos ao longo dos anos. A maior parte das pessoas já decidiu que quer que você os abandone. Mas talvez você possa fazer seus amigos desfrutarem deles junto com você... Escolha 4 Maus Hábitos os quais você ainda aprecia e repete.",
+    nota: "Quaisquer habilidades ou talentos relacionados aos seus maus hábitos são considerados parte dos seus antecedentes.",
+    opcoes: [
+      "Roubar e bater carteiras ocasionalmente",
+      "Vandalismo ou sabotagem",
+      "Invasão de propriedade",
+      "Acrobacias perigosas",
+      "Insultos “encantadores” de pessoas perigosas",
+      "Golpes e enganações",
+      "Manipular as massas",
+      "Apostar",
+    ],
+  },
   navalha: {
     chave: "erros",
     titulo: "Meus Erros (escolha quatro)",
@@ -577,14 +599,16 @@ export function ExtrasTraco({
   dados,
   onChange,
   disabled,
+  posicao = "depois",
 }: {
+  posicao?: "antes" | "depois";
   slug?: string;
   dados?: Record<string, any>;
   onChange: (d: Record<string, any>) => void;
   disabled?: boolean;
 }) {
   const ex = slug ? EXTRAS[slug] : undefined;
-  if (!ex) return null;
+  if (!ex || !!ex.antes !== (posicao === "antes")) return null;
   const marcadas: string[] = Array.isArray(dados?.[ex.chave])
     ? dados![ex.chave]
     : [];
@@ -601,6 +625,18 @@ export function ExtrasTraco({
   }
   return (
     <View style={{ gap: 6, marginTop: 8 }}>
+      {!!ex.intro && (
+        <Text
+          style={{
+            color: colors.muted,
+            fontSize: 15,
+            lineHeight: 21,
+            fontStyle: "italic",
+          }}
+        >
+          {ex.intro}
+        </Text>
+      )}
       <Text style={{ color: colors.accent, fontWeight: "700", fontSize: 15 }}>
         {ex.titulo} — {marcadas.length}/{ex.max}
       </Text>
@@ -636,6 +672,11 @@ export function ExtrasTraco({
           </Pressable>
         );
       })}
+      {!!ex.nota && (
+        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
+          {ex.nota}
+        </Text>
+      )}
       {!!ex.faixa && (
         <>
           <Text

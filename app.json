@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "avatar-legends",
+    "name": "As Grandes Fichas",
     "slug": "avatar-legends",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/Fogo.png",
     "scheme": "avatarlegends",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -40,4 +40,3 @@
     }
   }
 }
-

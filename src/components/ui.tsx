@@ -25,7 +25,6 @@ export function Screen({
       contentContainerStyle={[s.content, wide && { maxWidth: 1040 }]}
       keyboardShouldPersistTaps="handled"
     >
-      <ElementBar />
       {children}
     </ScrollView>
   );

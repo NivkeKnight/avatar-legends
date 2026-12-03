@@ -365,16 +365,9 @@ export function TextoTraco({
   const marcas = dados?.marcas ?? {};
   const respostas = dados?.respostas ?? {};
   const t = texto
-  .replace(/(\{\{g:\w+\}\})/g, "\n$1\n") // isola marcadores para renderLinha
-  .replace(/\s*\*\_{3,}\s\*/g, "\n¶\n")
-  .replace(/\s*_{3,}\s*/g, "\n¶\n")
-  // ...mantenha os demais replace existentes
-    .replace(/\s\*\_{3,}\s\*/g, "\n¶\n")
+    .replace(/(\{\{g:\w+\}\})/g, "\n$1\n") // isola marcadores de grupo
     .replace(/\s*_{3,}\s*/g, "\n¶\n") // linha de resposta
     .replace(/([.!])\s+(?=[^.?!\n]*\?)/g, "$1\n") // quebra antes de pergunta
-    .replace(/\s+(Escolha \d+ estilos)/g, "\n$1")
-    .replace(/\s+((?:Ganhe|Gaste) 1-Time quando\.*)/g, "\n$1\n")
-    .replace(/\s+(\p{Lu}\p{L}+): (?=\.\.\.)/gu, "\n$1: ")
     // título em maiúsculas colado no texto ("DESCONECTADA Seu equilíbrio...")
     .replace(
       /\n([A-ZÀ-Ý]{4,}(?: [A-ZÀ-Ý]{2,})*) (?=[A-ZÀ-Ý][a-zà-ú])/g,

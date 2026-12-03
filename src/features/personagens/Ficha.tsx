@@ -30,7 +30,6 @@ import {
   setTechniqueLevel,
   updateCharacter,
 } from "./api";
-import { Caderno } from "./Caderno";
 import {
   ABORDAGENS,
   ANTECEDENTES,
@@ -47,6 +46,7 @@ import {
   TREINAMENTOS,
   USO_NIVEL,
 } from "./data";
+import { Caderno } from "./Caderno";
 import { IMG_TREINO } from "./treinamentos";
 import type {
   Character,
@@ -94,14 +94,10 @@ function Marca({
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const cor = tone === "neg" ? colors.danger : colors.accent;
 
-  function mostrar(e: any) {
+    function mostrar(e: any) {
     if (!dica) return;
     // no celular não existe "passar o mouse": não monta a dica
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(hover: none)").matches
-    )
-      return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(hover: none)").matches) return;
     const ev = e?.nativeEvent ?? e;
     setPos({
       x: (ev?.clientX ?? ev?.pageX ?? 0) + 8,
@@ -770,6 +766,17 @@ export function FichaPersonagem({
                   <TextoTraco
                     texto={pb.trait_text}
                     dados={c.trait_data}
+                    grupo={(chave) => (
+                      <ExtrasTraco
+                        slug={pb.slug}
+                        chave={chave}
+                        dados={c.trait_data}
+                        disabled={!pode}
+                        onChange={(d) =>
+                          salvar({ trait_data: { ...c.trait_data, ...d } })
+                        }
+                      />
+                    )}
                     onChange={(d) =>
                       salvar({ trait_data: { ...c.trait_data, ...d } })
                     }

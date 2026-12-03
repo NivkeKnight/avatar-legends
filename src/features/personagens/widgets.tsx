@@ -365,6 +365,10 @@ export function TextoTraco({
   const marcas = dados?.marcas ?? {};
   const respostas = dados?.respostas ?? {};
   const t = texto
+  .replace(/(\{\{g:\w+\}\})/g, "\n$1\n") // isola marcadores para renderLinha
+  .replace(/\s*\*\_{3,}\s\*/g, "\n¶\n")
+  .replace(/\s*_{3,}\s*/g, "\n¶\n")
+  // ...mantenha os demais replace existentes
     .replace(/\s\*\_{3,}\s\*/g, "\n¶\n")
     .replace(/\s*_{3,}\s*/g, "\n¶\n") // linha de resposta
     .replace(/([.!])\s+(?=[^.?!\n]*\?)/g, "$1\n") // quebra antes de pergunta

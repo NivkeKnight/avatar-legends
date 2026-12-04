@@ -151,12 +151,39 @@ export function SaveField({
   disabled?: boolean;
 }) {
   const [v, setV] = useState(value);
-  useEffect(() => setV(value), [value]);
+  const atual = useRef(value);
+  const salvo = useRef(value);
+  const envia = useRef(onSave);
+  envia.current = onSave;
+
+  const gravar = useCallback(() => {
+    if (atual.current !== salvo.current) {
+      salvo.current = atual.current;
+      envia.current(atual.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (value !== salvo.current) {
+      setV(value);
+      atual.current = value;
+      salvo.current = value;
+    }
+  }, [value]);
+  useEffect(() => {
+    const t = setTimeout(gravar, 600);
+    return () => clearTimeout(t);
+  }, [v, gravar]);
+  useEffect(() => gravar, [gravar]);
+
   return (
     <Field
       value={v}
-      onChangeText={setV}
-      onBlur={() => v !== value && onSave(v)}
+      onChangeText={(x) => {
+        atual.current = x;
+        setV(x);
+      }}
+      onBlur={gravar}
       placeholder={placeholder}
       multiline={multiline}
       editable={!disabled}

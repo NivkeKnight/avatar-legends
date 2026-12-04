@@ -1,7 +1,7 @@
 // Peças visuais da ficha: chips, caixinhas, contador e campo que salva ao sair.
 import { Field } from "@/components/ui";
 import { colors } from "@/theme";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 export function Chip({
@@ -347,6 +347,65 @@ type DadosTraco = {
   marcas?: Record<string, boolean>;
   respostas?: Record<string, string>;
 };
+// Linha de escrever do manual: salva sozinha pouco depois de parar de digitar.
+function LinhaEscrita({
+  valor,
+  onSave,
+  disabled,
+}: {
+  valor: string;
+  onSave: (v: string) => void;
+  disabled?: boolean;
+}) {
+  const [v, setV] = useState(valor);
+  const atual = useRef(valor); // último texto digitado
+  const salvo = useRef(valor); // último texto já enviado
+  const envia = useRef(onSave);
+  envia.current = onSave;
+
+  const gravar = useCallback(() => {
+    if (atual.current !== salvo.current) {
+      salvo.current = atual.current;
+      envia.current(atual.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    // mudou de fora (ex.: recarregou)
+    if (valor !== salvo.current) {
+      setV(valor);
+      atual.current = valor;
+      salvo.current = valor;
+    }
+  }, [valor]);
+  useEffect(() => {
+    const t = setTimeout(gravar, 600);
+    return () => clearTimeout(t);
+  }, [v, gravar]);
+  useEffect(() => gravar, [gravar]); // ao sair da tela, grava o que faltou
+
+  return (
+    <TextInput
+      value={v}
+      onChangeText={(x) => {
+        atual.current = x;
+        setV(x);
+      }}
+      onBlur={gravar}
+      editable={!disabled}
+      placeholder="escreva aqui"
+      placeholderTextColor={colors.border}
+      style={{
+        color: colors.text,
+        fontSize: 15,
+        paddingVertical: 4,
+        marginBottom: 8,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.border,
+      }}
+    />
+  );
+}
 // Interpreta referências do glossário do manual.
 export function TextoTraco({
   texto,
@@ -428,25 +487,13 @@ export function TextoTraco({
     }
     if (l === "¶")
       return (
-        <TextInput
+        <LinhaEscrita
           key={i}
-          defaultValue={respostas["r" + i] ?? ""}
-          editable={!disabled}
-          placeholder="escreva aqui"
-          placeholderTextColor={colors.border}
-          onEndEditing={(e) => {
-            const v = e.nativeEvent.text;
-            if (v !== (respostas["r" + i] ?? ""))
-              onChange?.({ marcas, respostas: { ...respostas, ["r" + i]: v } });
-          }}
-          style={{
-            color: colors.text,
-            fontSize: 15,
-            paddingVertical: 4,
-            marginBottom: 8,
-            borderBottomWidth: 1,
-            borderBottomColor: colors.border,
-          }}
+          valor={respostas["r" + i] ?? ""}
+          disabled={disabled}
+          onSave={(v) =>
+            onChange?.({ marcas, respostas: { ...respostas, ["r" + i]: v } })
+          }
         />
       );
     if (/^Escolha \d+ estilos/.test(l))

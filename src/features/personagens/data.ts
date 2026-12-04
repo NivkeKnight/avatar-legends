@@ -120,24 +120,24 @@ export const TECNICAS_BASICAS: Record<
     {
       nome: "Retaliar",
       regra:
-        "Fortaleça-se para aguentar os golpes deles. Cada vez que um inimigo infligir fadiga, uma condição ou alterar seu equilíbrio nesta troca, inflija 1-fadiga nesse inimigo.",
+        "Se fortalecer para aguentar os golpes deles. Cada vez que um inimigo infligir fadiga, uma condição ou alterar seu equilíbrio nesta troca, inflija 1-fadiga nesse inimigo.",
     },
     {
       nome: "Tomar uma Posição",
       regra:
-        "Mova-se para um novo local. Engaje ou desengaje um oponente, supere um obstáculo ou perigo, estabeleça uma posição vantajosa ou escape da cena. Qualquer oponente engajado com você pode marcar 1-fadiga para bloquear essa técnica.",
+        "Se mova para um novo local. Engaje ou desengaje um oponente, supere um obstáculo ou perigo, estabeleça uma posição vantajosa ou escape da cena. Qualquer oponente engajado com você pode marcar 1-fadiga para bloquear essa técnica.",
     },
   ],
   avancar_atacar: [
     {
       nome: "Golpear",
       regra:
-        "Golpeie um oponente ao seu alcance, forçando-o a marcar 2-fadiga, marcar uma condição ou mudar seu equilíbrio para longe do centro, à escolha dele. Marque 1-fadiga para escolher fustigar ele com seus golpes, forçando-o a marcar 2-fadiga, ou atacar o ponto fraco dele, infligindo uma condição.",
+        "Golpeie um oponente ao seu alcance, forçando-o a marcar 2-fadiga, marcar uma condição ou mudar seu equilíbrio para longe do centro, à escolha dele. Marque 1-fadiga para escolher fustigar ele com seus golpes, forçando-o a marcar 2-fadiga, ou ataque no ponto fraco dele, infligindo uma condição.",
     },
     {
       nome: "Pressionar",
       regra:
-        "Impressione ou intimide um oponente. Escolha uma abordagem e seu oponente não poderá usar essa abordagem na próxima troca.",
+        "Impressionar ou intimidar um oponente.  Escolha uma abordagem e seu oponente não poderá usar essa abordagem na próxima troca.",
     },
     {
       nome: "Esmagar",
@@ -159,7 +159,7 @@ export const TECNICAS_BASICAS: Record<
     {
       nome: "Dedicar",
       regra:
-        "Centre-se em meio à batalha. Mude seu equilíbrio rumo a um dos seus princípios, e da próxima vez que você assumir aquele princípio, não marque fadiga.",
+        "Se centrar em meio à batalha. Mude seu equilíbrio rumo a um dos seus princípios, e da próxima vez que você assumir aquele princípio, não marque fadiga.",
     },
   ],
 };

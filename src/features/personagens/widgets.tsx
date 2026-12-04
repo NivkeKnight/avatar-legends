@@ -420,7 +420,6 @@ function LinhaEscrita({
       }}
       onBlur={gravar}
       editable={!disabled}
-      placeholder="escreva aqui"
       placeholderTextColor={colors.border}
       style={{
         color: colors.text,

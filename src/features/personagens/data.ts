@@ -137,9 +137,9 @@ export const TECNICAS_BASICAS: Record<
     {
       nome: "Pressionar",
       regra:
-        "Impressionar ou intimidar um oponente.  Escolha uma abordagem e seu oponente não poderá usar essa abordagem na próxima troca.",
+        "Impressionar ou intimidar um oponente. Escolha uma abordagem e seu oponente não poderá usar essa abordagem na próxima troca.",
     },
-    {
+    {   
       nome: "Esmagar",
       regra:
         "Marque 1-fadiga para destruir ou desestabilizar algo no ambiente, possivelmente infligindo ou superando um status positivo ou negativo apropriado.",

@@ -1303,34 +1303,6 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
           />
         </Tile>
       </View>
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <Tile
-          rotulo="Bloqueio"
-          total={c.bloqueio}
-          legenda={`def + resist ${c.attr("resistencia")}`}
-          cor={J.acento}
-        >
-          <Mini
-            rotulo="mod"
-            value={d.bloq_mod}
-            disabled={!pode}
-            onChange={(n) => set("bloq_mod", n)}
-          />
-        </Tile>
-        <Tile
-          rotulo="Esquiva"
-          total={c.esquiva}
-          legenda={`def + agil ${c.attr("agilidade")}`}
-          cor={J.acento}
-        >
-          <Mini
-            rotulo="mod"
-            value={d.esq_mod}
-            disabled={!pode}
-            onChange={(n) => set("esq_mod", n)}
-          />
-        </Tile>
-      </View>
       <Rot>Dado de dano</Rot>
       <Seletor
         itens={DADOS}

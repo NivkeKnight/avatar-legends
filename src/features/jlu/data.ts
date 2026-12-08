@@ -62,11 +62,12 @@ export type JluData = {
   alias: string;
   tier: TierKey;
   pax_total: number;
-  pax_disp: number;
+  pax_disp: number; // (antigo; a ficha agora calcula Total − Gastos)
+  pax_disp_man?: number | null; // se preenchido, vale no lugar do cálculo
+  iniciativa_mod: number; // ajuste manual da Iniciativa (sempre existe, começa em 0)
   attrs: Record<AttrKey, Par>;
   det_mod: number;
   det_atual: number | null; // null = igual ao total
-  iniciativa_mod: number;
   cond: number; // 0 = sem condição, 1 Cansado, 2 Ferido, 3 K.O.
   dado: string | null; // null = o do Tier
   atq_mod: number;
@@ -94,6 +95,7 @@ export type JluData = {
 export function fichaVazia(): JluData {
   const z = { comp: 0, mod: 0 };
   return {
+    iniciativa_mod: 0,
     alias: "",
     tier: "D",
     pax_total: TIERS.D.pax,
@@ -110,7 +112,6 @@ export function fichaVazia(): JluData {
     det_atual: null,
     cond: 0,
     dado: null,
-    iniciativa_mod: 0,
     atq_mod: 0,
     def_mod: 0,
     bloq_mod: 0,
@@ -151,16 +152,32 @@ export function calcular(d: JluData) {
   const a = (k: AttrKey) => d.attrs[k].comp + d.attrs[k].mod;
   const det = t.det + a("espirito") + d.det_mod;
   const def = t.def + d.def_mod;
+  // Atributos: +3 custa 5 PAX (arredonda para cima)
+  const paxAtributos = (Object.keys(d.attrs) as AttrKey[]).reduce(
+    (s, k) => s + Math.ceil((Math.max(d.attrs[k].comp, 0) * 5) / 3),
+    0,
+  );
   return {
     attr: (k: AttrKey) => a(k),
     det,
     defesa: def,
-    iniciativa: 10 + a("agilidade") + d.iniciativa_mod,
     ataque: t.atq + a("precisao") + d.atq_mod,
+    bloqueio: def + a("resistencia") + d.bloq_mod,
+    esquiva: def + a("agilidade") + d.esq_mod,
     danoPot: a("potencia") + d.dano_mod,
     danoEsp: a("espirito") + d.dano_mod,
     dado: d.dado ?? t.dado,
+    iniciativa: 10 + a("agilidade") + (d.iniciativa_mod ?? 0),
+    paxAtributos,
+    paxDisp:
+      d.pax_disp_man ??
+      d.pax_total -
+        (paxAtributos +
+          d.poderes.reduce((s, p) => s + (Number(p.pax) || 0), 0) +
+          (d.traco_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0) +
+          (d.conh_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0)),
     paxGasto:
+      paxAtributos +
       d.poderes.reduce((s, p) => s + (Number(p.pax) || 0), 0) +
       (d.traco_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0) +
       (d.conh_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0),

@@ -1004,7 +1004,7 @@ function ItemSel({
         )}
         {pode && (
           <Text onPress={onRemover} style={{ color: J.vermelho, fontSize: 13 }}>
-            Remover
+            remover
           </Text>
         )}
       </View>
@@ -1448,15 +1448,27 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
         </Tile>
         <Tile rotulo="Disponíveis" total="">
           <Num
-            value={d.pax_disp}
+            value={c.paxDisp}
             disabled={!pode}
             w={84}
             fs={32}
-            onChange={(n) => set("pax_disp", n)}
+            onChange={(n) => set("pax_disp_man", n)}
           />
         </Tile>
         <Tile rotulo="Gastos" total={c.paxGasto} />
       </View>
+      {pode && d.pax_disp_man != null && (
+        <Text
+          onPress={() => set("pax_disp_man", null)}
+          style={{ color: J.azul, fontSize: 13 }}
+        >
+          voltar ao cálculo automático (Total − Gastos)
+        </Text>
+      )}
+      <Text style={{ color: J.mudo, fontSize: 11 }}>
+        Gastos = atributos + poderes + traços + conhecimentos. Digite em
+        "Disponíveis" para ajustar à mão.
+      </Text>
     </Painel>
   );
 

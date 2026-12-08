@@ -1279,7 +1279,7 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
         <Tile
           rotulo="Ataque"
           total={sgn(c.ataque)}
-          legenda={`${t.atq} + prec ${c.attr("precisao")}`}
+          legenda={`${t.atq} + Precisão ${c.attr("precisao")}`}
           cor={J.acento}
         >
           <Mini
@@ -1300,6 +1300,19 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
             value={d.def_mod}
             disabled={!pode}
             onChange={(n) => set("def_mod", n)}
+          />
+        </Tile>
+        <Tile
+          rotulo="Iniciativa"
+          total={c.iniciativa}
+          legenda={`10 + Agilidade ${c.attr("agilidade")}`}
+          cor={J.acento}
+        >
+          <Mini
+            rotulo="mod"
+            value={d.iniciativa_mod}
+            disabled={!pode}
+            onChange={(n) => set("iniciativa_mod", n)}
           />
         </Tile>
       </View>

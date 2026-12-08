@@ -1,5 +1,5 @@
 // Peças visuais da ficha: chips, caixinhas, contador e campo que salva ao sair.
-import { Field } from "@/components/ui";
+import { Field } from "@/features/components/ui";
 import { colors } from "@/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";

@@ -1,20 +1,20 @@
 // Ficha do NPC (só o mestre edita): identidade, corações com os jogadores,
 // dados de combate, técnicas e segredos. Cada alteração é salva na hora.
 import {
-  Btn,
-  ErrorText,
-  Heading,
-  Linha,
-  Muted,
-  Screen,
-  Title,
-} from "@/components/ui";
+    Btn,
+    ErrorText,
+    Heading,
+    Linha,
+    Muted,
+    Screen,
+    Title,
+} from "@/features/components/ui";
 import {
-  listCharacters,
-  STATUS_NEG,
-  STATUS_POS,
-  TREINAMENTOS,
-  type CharacterListItem,
+    listCharacters,
+    STATUS_NEG,
+    STATUS_POS,
+    TREINAMENTOS,
+    type CharacterListItem,
 } from "@/features/personagens";
 import { IMG_TREINO } from "@/features/personagens/treinamentos";
 import { Chip, SaveField, Stepper, Wrap } from "@/features/personagens/widgets";
@@ -23,13 +23,13 @@ import { colors } from "@/theme";
 import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import {
-  deleteNpc,
-  getNpc,
-  getSecret,
-  listRelations,
-  saveSecret,
-  setHearts,
-  updateNpc,
+    deleteNpc,
+    getNpc,
+    getSecret,
+    listRelations,
+    saveSecret,
+    setHearts,
+    updateNpc,
 } from "./api";
 import { RelacoesNpc } from "./Coracoes";
 import type { Npc, NpcRel } from "./types";

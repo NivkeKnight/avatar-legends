@@ -1,5 +1,5 @@
 // Mestre: um bloco de anotação (título + texto grande). Salva sozinho ao sair do campo.
-import { Btn, ErrorText, Screen } from "@/components/ui";
+import { Btn, ErrorText, Screen } from "@/features/components/ui";
 import { SaveField } from "@/features/personagens/widgets";
 import { confirmar } from "@/lib/confirm";
 import { useCallback, useEffect, useState } from "react";

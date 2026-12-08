@@ -1,5 +1,5 @@
 // Mestre: lista de sessões na página da campanha e botão para criar.
-import { Btn, Card, ErrorText, Heading, Muted } from "@/components/ui";
+import { Btn, Card, ErrorText, Heading, Muted } from "@/features/components/ui";
 import { colors } from "@/theme";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";

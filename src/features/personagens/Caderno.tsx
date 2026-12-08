@@ -1,5 +1,12 @@
 // Caderno do jogador: blocos de anotação privados da ficha (só o dono vê).
-import { Btn, Card, ErrorText, Field, Heading, Muted } from "@/components/ui";
+import {
+    Btn,
+    Card,
+    ErrorText,
+    Field,
+    Heading,
+    Muted,
+} from "@/features/components/ui";
 import { confirmar } from "@/lib/confirm";
 import { fail, ok, type Result } from "@/lib/result";
 import { supabase } from "@/lib/supabase";

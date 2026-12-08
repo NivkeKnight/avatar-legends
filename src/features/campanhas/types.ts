@@ -7,6 +7,7 @@ export type Campaign = {
   invite_code: string;
   created_at: string;
   updated_at: string;
+  system: 'avatar' | 'jlu';
 };
 
 export type CampaignMember = {

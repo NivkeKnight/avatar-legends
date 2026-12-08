@@ -180,10 +180,10 @@ export function Retrato({
             onPress={escolher}
             style={{ color: colors.accent, fontSize: 13 }}
           >
-            {ocupado ? "Enviando…" : "trocar"}
+            {ocupado ? "Enviando…" : "Trocar"}
           </Text>
           <Text onPress={tirar} style={{ color: colors.muted, fontSize: 13 }}>
-            remover
+            Remover
           </Text>
         </View>
       )}

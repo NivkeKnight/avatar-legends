@@ -1,14 +1,14 @@
 // Criação do personagem em etapas: manual, identidade, capacidades, equilíbrio, movimentos.
 import {
-  Btn,
-  Card,
-  ErrorText,
-  Field,
-  Heading,
-  Muted,
-  Screen,
-  Title,
-} from "@/components/ui";
+    Btn,
+    Card,
+    ErrorText,
+    Field,
+    Heading,
+    Muted,
+    Screen,
+    Title,
+} from "@/features/components/ui";
 import { colors } from "@/theme";
 import { useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";

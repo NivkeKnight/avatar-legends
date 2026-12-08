@@ -1,5 +1,5 @@
 // Corações de relação (0 a 5) e a tabela "fichas x corações" de um NPC.
-import { Muted } from "@/components/ui";
+import { Muted } from "@/features/components/ui";
 import { colors } from "@/theme";
 import { Pressable, Text, View } from "react-native";
 import type { NpcRel } from "./types";

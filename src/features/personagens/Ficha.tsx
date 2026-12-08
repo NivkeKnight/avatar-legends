@@ -1,4 +1,5 @@
 // A ficha em duas páginas, no mesmo arranjo da ficha oficial em PDF. Cada alteração é salva na hora.
+import { useAuthSession } from "@/features/auth";
 import {
   Btn,
   Card,
@@ -9,8 +10,7 @@ import {
   Muted,
   Screen,
   Title,
-} from "@/components/ui";
-import { useAuthSession } from "@/features/auth";
+} from "@/features/components/ui";
 import { confirmar } from "@/lib/confirm";
 import { colors, elementos } from "@/theme";
 import { useCallback, useEffect, useState } from "react";

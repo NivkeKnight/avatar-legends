@@ -16,17 +16,21 @@ import {
   deleteJlu,
   getJlu,
   listArchetypes,
+  listEquipment,
   listKnowledges,
   listLimitations,
   listOrigins,
   listPowers,
+  listTrainings,
   listTraits,
   saveJlu,
   type JluArchetype,
+  type JluEquipment,
   type JluKnowledge,
   type JluLimitation,
   type JluOrigin,
   type JluPower,
+  type JluTraining,
   type JluTrait,
 } from "./api";
 import {
@@ -463,18 +467,22 @@ function PoderCard({
   lib,
   grau,
   maxGrau,
+  pax,
   texto,
   pode,
   onGrau,
+  onPax,
   onTexto,
   onRemover,
 }: {
   lib: JluPower;
   grau: number;
   maxGrau: number;
+  pax: number;
   texto: string;
   pode: boolean;
   onGrau: (g: number) => void;
+  onPax: (n: number) => void;
   onTexto: (t: string) => void;
   onRemover: () => void;
 }) {
@@ -517,9 +525,12 @@ function PoderCard({
         >
           {lib.name}
         </Text>
-        <Text style={{ color: J.mudo, fontSize: 13 }}>
-          {lib.pax_per_grade * grau} PAX
-        </Text>
+        <Mini
+          rotulo={pax === lib.pax_per_grade * grau ? "PAX" : "PAX (manual)"}
+          value={pax}
+          disabled={!pode}
+          onChange={onPax}
+        />
         {pode && (
           <Text onPress={onRemover} style={{ color: J.vermelho, fontSize: 20 }}>
             ×
@@ -1004,7 +1015,7 @@ function ItemSel({
         )}
         {pode && (
           <Text onPress={onRemover} style={{ color: J.vermelho, fontSize: 13 }}>
-            remover
+            Remover
           </Text>
         )}
       </View>
@@ -1072,6 +1083,257 @@ function EscolherLista<T extends { id: string; name: string }>({
   );
 }
 
+// Treinamento Marcial escolhido: Grau, técnicas marcáveis (limite = Grau + 1 + adicionais) e custo
+function TreinoCard({
+  lib,
+  sel,
+  maxGrau,
+  pode,
+  onChange,
+  onRemover,
+}: {
+  lib: JluTraining;
+  sel: {
+    grau: number;
+    techs: string[];
+    extras: number;
+    custo_man?: number | null;
+  };
+  maxGrau: number;
+  pode: boolean;
+  onChange: (n: {
+    grau: number;
+    techs: string[];
+    extras: number;
+    custo_man?: number | null;
+  }) => void;
+  onRemover: () => void;
+}) {
+  const limite = sel.grau + 1 + sel.extras;
+  const auto = lib.pax_per_grade * sel.grau + 3 * sel.extras;
+  const graus = [1, 2, 3, 4, 5].filter((g) => g <= Math.max(maxGrau, sel.grau));
+  const custoDet = lib.grades.find((g) => g.grau === sel.grau)?.cost ?? 0;
+  return (
+    <View
+      style={{
+        borderWidth: 1,
+        borderColor: J.borda,
+        borderLeftWidth: 4,
+        borderLeftColor: J.vermelho,
+        backgroundColor: J.painel2,
+        padding: 10,
+        gap: 8,
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <Text
+          style={{
+            color: J.acento,
+            fontSize: 18,
+            fontWeight: "700",
+            fontStyle: "italic",
+            textTransform: "uppercase",
+            fontFamily: FONTE,
+            flex: 1,
+          }}
+        >
+          {lib.name}
+        </Text>
+        <Mini
+          rotulo={sel.custo_man != null ? "PAX (manual)" : "PAX"}
+          value={sel.custo_man ?? auto}
+          disabled={!pode}
+          onChange={(n) => onChange({ ...sel, custo_man: n })}
+        />
+        {pode && (
+          <Text onPress={onRemover} style={{ color: J.vermelho, fontSize: 20 }}>
+            ×
+          </Text>
+        )}
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          gap: 6,
+          alignItems: "center",
+          flexWrap: "wrap",
+        }}
+      >
+        <Text
+          style={{ color: J.mudo, fontSize: 12, textTransform: "uppercase" }}
+        >
+          Grau
+        </Text>
+        {graus.map((g) => (
+          <Pressable
+            key={g}
+            disabled={!pode}
+            onPress={() => onChange({ ...sel, grau: g })}
+            style={{
+              width: 36,
+              height: 30,
+              alignItems: "center",
+              justifyContent: "center",
+              borderWidth: 1,
+              borderColor: sel.grau === g ? J.acento : J.borda,
+              backgroundColor: sel.grau === g ? J.acento : "transparent",
+            }}
+          >
+            <Text
+              style={{
+                color: sel.grau === g ? "#111" : J.texto,
+                fontWeight: "700",
+              }}
+            >
+              {g}
+            </Text>
+          </Pressable>
+        ))}
+        <Text style={{ color: J.mudo, fontSize: 12 }}>
+          Ativação: {custoDet} de Determinação
+        </Text>
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          gap: 10,
+          alignItems: "center",
+          flexWrap: "wrap",
+        }}
+      >
+        <Text
+          style={{
+            color: J.texto,
+            fontFamily: FONTE,
+            fontSize: 14,
+            letterSpacing: 1,
+            textTransform: "uppercase",
+          }}
+        >
+          {`Técnicas · ${sel.techs.length}/${limite}`}
+        </Text>
+        <Text style={{ color: J.mudo, fontSize: 12 }}>
+          Treinamento Adicional (3 PAX): {sel.extras}
+        </Text>
+        {pode && (
+          <Text
+            onPress={() => onChange({ ...sel, extras: sel.extras + 1 })}
+            style={{ color: J.acento, fontSize: 20 }}
+          >
+            +
+          </Text>
+        )}
+        {pode && sel.extras > 0 && (
+          <Text
+            onPress={() => onChange({ ...sel, extras: sel.extras - 1 })}
+            style={{ color: J.vermelho, fontSize: 20 }}
+          >
+            −
+          </Text>
+        )}
+      </View>
+      {pode && sel.custo_man != null && (
+        <Text
+          onPress={() => onChange({ ...sel, custo_man: null })}
+          style={{ color: J.azul, fontSize: 13 }}
+        >
+          voltar ao custo automático ({auto} PAX)
+        </Text>
+      )}
+      <Text style={{ color: J.mudo, fontSize: 11 }}>
+        No Grau 1 só uma das técnicas pode ser Passiva. Você pode escolher
+        técnicas de Grau igual ou menor ao seu.
+      </Text>
+      {lib.grades
+        .filter((g) => g.grau <= sel.grau)
+        .map((g) => (
+          <View key={g.grau} style={{ gap: 4 }}>
+            <Text
+              style={{
+                color: J.azul,
+                fontSize: 12,
+                fontWeight: "700",
+                letterSpacing: 1,
+                textTransform: "uppercase",
+              }}
+            >
+              Grau {g.grau} · ativação {g.cost}
+            </Text>
+            {g.techs.map((tc) => {
+              const on = sel.techs.includes(tc.nome);
+              const cheio = !on && sel.techs.length >= limite;
+              return (
+                <Pressable
+                  key={tc.nome}
+                  disabled={!pode || cheio}
+                  onPress={() =>
+                    onChange({
+                      ...sel,
+                      techs: on
+                        ? sel.techs.filter((x) => x !== tc.nome)
+                        : [...sel.techs, tc.nome],
+                    })
+                  }
+                  style={{
+                    flexDirection: "row",
+                    gap: 10,
+                    padding: 8,
+                    borderWidth: 1,
+                    opacity: cheio ? 0.45 : 1,
+                    borderColor: on ? J.acento : J.borda,
+                    backgroundColor: on ? "#1c2233" : J.painel,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 18,
+                      height: 18,
+                      marginTop: 2,
+                      borderWidth: 2,
+                      borderColor: J.acento,
+                      backgroundColor: on ? J.acento : "transparent",
+                      transform: [{ skewX: "-10deg" }],
+                    }}
+                  />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text
+                      style={{
+                        color: on ? J.acento : J.texto,
+                        fontWeight: "700",
+                        fontSize: 14,
+                      }}
+                    >
+                      {tc.nome}{" "}
+                      <Text
+                        style={{
+                          color: J.azul,
+                          fontWeight: "400",
+                          fontSize: 12,
+                        }}
+                      >
+                        ({tc.tipo})
+                      </Text>
+                    </Text>
+                    <Text
+                      style={{ color: J.mudo, fontSize: 13, lineHeight: 19 }}
+                    >
+                      {tc.texto}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
+    </View>
+  );
+}
+const ROT_EQUIP = {
+  arma: "Arma",
+  material: "Material Especial",
+  armadura: "Armadura",
+  apetrecho: "Apetrecho",
+} as const;
 const ROT_TRACO = {
   simples: "Simples",
   intermediario: "Intermediário",
@@ -1100,6 +1362,10 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
   const [conhecs, setConhecs] = useState<JluKnowledge[]>([]);
   const [tracosLib, setTracosLib] = useState<JluTrait[]>([]);
   const [limsLib, setLimsLib] = useState<JluLimitation[]>([]);
+  const [treinos, setTreinos] = useState<JluTraining[]>([]);
+  const [abrirTre, setAbrirTre] = useState(false);
+  const [equips, setEquips] = useState<JluEquipment[]>([]);
+  const [abrirEqu, setAbrirEqu] = useState(false);
   const [abrirLim, setAbrirLim] = useState(false);
   const [abrirCon, setAbrirCon] = useState(false);
   const [abrirTra, setAbrirTra] = useState(false);
@@ -1119,6 +1385,12 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
     });
     listLimitations().then((r) => {
       if (r.ok) setLimsLib(r.data);
+    });
+    listTrainings().then((r) => {
+      if (r.ok) setTreinos(r.data);
+    });
+    listEquipment().then((r) => {
+      if (r.ok) setEquips(r.data);
     });
     listTraits().then((r) => {
       if (r.ok) setTracosLib(r.data);
@@ -1383,7 +1655,8 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
           onChange={(n) => set("det_mod", n)}
         />
         <Text style={{ color: J.mudo, fontSize: 12, flex: 1 }}>
-          Tier {t.det} + Espírito {c.attr("espirito")} + mod
+          Tier {t.det} + Espírito {c.attr("espirito")} + Resistência{" "}
+          {c.attr("resistencia")} + mod
         </Text>
       </View>
     </Painel>
@@ -1455,7 +1728,11 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
             onChange={(n) => set("pax_disp_man", n)}
           />
         </Tile>
-        <Tile rotulo="Gastos" total={c.paxGasto} />
+        <Tile
+          rotulo="Gastos"
+          total={c.paxGasto}
+          legenda={`atrib. ${c.paxAtributos}`}
+        />
       </View>
       {pode && d.pax_disp_man != null && (
         <Text
@@ -1465,10 +1742,6 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
           voltar ao cálculo automático (Total − Gastos)
         </Text>
       )}
-      <Text style={{ color: J.mudo, fontSize: 11 }}>
-        Gastos = atributos + poderes + traços + conhecimentos. Digite em
-        "Disponíveis" para ajustar à mão.
-      </Text>
     </Painel>
   );
 
@@ -1921,6 +2194,219 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
     </Painel>
   );
 
+  const eSel = d.equip_sel ?? [];
+  const pEquip = (
+    <Painel key="equ" titulo="Equipamento" cor={J.azul}>
+      {eSel.map((it, i) => {
+        const lib = equips.find((x) => x.id === it.id);
+        return (
+          <ItemSel
+            key={i}
+            nome={it.nome}
+            pax={it.pax}
+            pode={pode}
+            onPax={(n) =>
+              set(
+                "equip_sel",
+                eSel.map((y, j) => (j === i ? { ...y, pax: n } : y)),
+              )
+            }
+            onRemover={() =>
+              set(
+                "equip_sel",
+                eSel.filter((_, j) => j !== i),
+              )
+            }
+            texto={
+              lib ? (
+                <>
+                  <Text
+                    style={{
+                      color: J.azul,
+                      fontSize: 11,
+                      textTransform: "uppercase",
+                      letterSpacing: 1,
+                    }}
+                  >
+                    {ROT_EQUIP[lib.category]}
+                  </Text>
+                  <Text style={{ color: J.mudo, fontSize: 13, lineHeight: 19 }}>
+                    {lib.body}
+                  </Text>
+                  {lib.category === "apetrecho" && (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 10,
+                      }}
+                    >
+                      <Mini
+                        rotulo="usos"
+                        value={it.usos ?? 3}
+                        disabled={!pode}
+                        onChange={(n) =>
+                          set(
+                            "equip_sel",
+                            eSel.map((y, j) =>
+                              j === i ? { ...y, usos: n } : y,
+                            ),
+                          )
+                        }
+                      />
+                      <Text style={{ color: J.mudo, fontSize: 12, flex: 1 }}>
+                        3 usos, recarregam no começo de cada Edição.
+                      </Text>
+                    </View>
+                  )}
+                  <Campo
+                    value={it.nota}
+                    editable={pode}
+                    placeholder="Nome ou anotação (ex.: este é meu tridente)"
+                    onChangeText={(x) =>
+                      set(
+                        "equip_sel",
+                        eSel.map((y, j) => (j === i ? { ...y, nota: x } : y)),
+                      )
+                    }
+                  />
+                </>
+              ) : (
+                <Text style={{ color: J.mudo }}>Carregando…</Text>
+              )
+            }
+          />
+        );
+      })}
+      {eSel.length === 0 && (
+        <Text style={{ color: J.mudo, fontSize: 13 }}>
+          Armas, materiais especiais, armaduras e apetrechos. Só uma Armadura
+          pode ser vestida por vez.
+        </Text>
+      )}
+      {pode && !abrirEqu && (
+        <Text
+          onPress={() => setAbrirEqu(true)}
+          style={{
+            color: J.acento,
+            fontSize: 14,
+            fontFamily: FONTE,
+            letterSpacing: 1,
+          }}
+        >
+          + ESCOLHER EQUIPAMENTO DA LISTA
+        </Text>
+      )}
+      {pode && abrirEqu && (
+        <>
+          <EscolherLista
+            lista={equips}
+            jaTem={[]}
+            linha={(x) => `${ROT_EQUIP[x.category]} · ${x.pax} PAX`}
+            onEscolher={(x) => {
+              set("equip_sel", [
+                ...eSel,
+                { id: x.id, nome: x.name, pax: x.pax, nota: "", usos: 3 },
+              ]);
+              setAbrirEqu(false);
+            }}
+          />
+          <Text
+            onPress={() => setAbrirEqu(false)}
+            style={{ color: J.mudo, fontSize: 13 }}
+          >
+            cancelar
+          </Text>
+        </>
+      )}
+    </Painel>
+  );
+
+  const trSel = d.trein_sel ?? [];
+  const pTreino = (
+    <Painel
+      key="tre"
+      titulo="Treinamento Marcial (6 PAX por Grau)"
+      cor={J.vermelho}
+    >
+      {trSel.map((it, i) => {
+        const lib = treinos.find((x) => x.id === it.id);
+        return lib ? (
+          <TreinoCard
+            key={it.id}
+            lib={lib}
+            sel={it}
+            maxGrau={GRAU_MAX[d.tier]}
+            pode={pode}
+            onChange={(n) =>
+              set(
+                "trein_sel",
+                trSel.map((y, j) => (j === i ? { ...y, ...n } : y)),
+              )
+            }
+            onRemover={() =>
+              set(
+                "trein_sel",
+                trSel.filter((_, j) => j !== i),
+              )
+            }
+          />
+        ) : (
+          <Text key={it.id} style={{ color: J.mudo }}>
+            Carregando…
+          </Text>
+        );
+      })}
+      {trSel.length === 0 && (
+        <Text style={{ color: J.mudo, fontSize: 13 }}>
+          Artes Marciais, Armas Brancas ou Atirador.
+        </Text>
+      )}
+      {pode && !abrirTre && (
+        <Text
+          onPress={() => setAbrirTre(true)}
+          style={{
+            color: J.acento,
+            fontSize: 14,
+            fontFamily: FONTE,
+            letterSpacing: 1,
+          }}
+        >
+          + ESCOLHER TREINAMENTO
+        </Text>
+      )}
+      {pode && abrirTre && (
+        <>
+          <EscolherLista
+            lista={treinos}
+            jaTem={trSel.map((x) => x.id)}
+            linha={(x) => x.intro}
+            onEscolher={(x) => {
+              set("trein_sel", [
+                ...trSel,
+                {
+                  id: x.id,
+                  nome: x.name,
+                  pax: x.pax_per_grade,
+                  grau: 1,
+                  techs: [],
+                  extras: 0,
+                },
+              ]);
+              setAbrirTre(false);
+            }}
+          />
+          <Text
+            onPress={() => setAbrirTre(false)}
+            style={{ color: J.mudo, fontSize: 13 }}
+          >
+            cancelar
+          </Text>
+        </>
+      )}
+    </Painel>
+  );
+
   const pPoderes = (
     <Painel
       key="pod"
@@ -1936,8 +2422,15 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
               lib={lib}
               grau={p.grau ?? 1}
               maxGrau={GRAU_MAX[d.tier]}
+              pax={p.pax}
               texto={p.texto}
               pode={pode}
+              onPax={(n) =>
+                set(
+                  "poderes",
+                  d.poderes.map((y, j) => (j === i ? { ...y, pax: n } : y)),
+                )
+              }
               onGrau={(g) =>
                 set(
                   "poderes",
@@ -2078,7 +2571,7 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
     pOrigem,
   ];
   const perfilEsq = [pLimit, pNotas];
-  const perfilDir = [pTracos, pConhec];
+  const perfilDir = [pEquip, pTracos, pConhec];
   const ABAS = [
     ["ficha", "Ficha"],
     ["poderes", "Poderes"],
@@ -2270,7 +2763,12 @@ export function FichaJlu({ id, onBack }: { id: string; onBack: () => void }) {
           <View style={{ gap: 14 }}>{uma}</View>
         ))}
 
-      {aba === "poderes" && pPoderes}
+      {aba === "poderes" && (
+        <>
+          {pTreino}
+          {pPoderes}
+        </>
+      )}
 
       {aba === "perfil" &&
         (duas ? (

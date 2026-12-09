@@ -1,59 +1,30 @@
 // Regras fixas do JLU usadas pela ficha (números do Tier e nomes dos campos).
-export type TierKey = "D" | "C" | "B" | "A" | "S";
-export type AttrKey =
-  | "potencia"
-  | "precisao"
-  | "agilidade"
-  | "resistencia"
-  | "mente"
-  | "espirito";
+export type TierKey = 'D' | 'C' | 'B' | 'A' | 'S';
+export type AttrKey = 'potencia' | 'precisao' | 'agilidade' | 'resistencia' | 'mente' | 'espirito';
 
 // Tabela do Tier: PAX inicial, Determinação base, Defesa base, Bônus de Ataque base, dado de dano
-export const TIERS: Record<
-  TierKey,
-  {
-    nome: string;
-    pax: number;
-    det: number;
-    def: number;
-    atq: number;
-    dado: string;
-  }
-> = {
-  D: { nome: "Ano Um", pax: 40, det: 12, def: 15, atq: 1, dado: "d6" },
-  C: { nome: "Herói Local", pax: 60, det: 15, def: 18, atq: 2, dado: "d6" },
-  B: { nome: "Titãs", pax: 100, det: 20, def: 21, atq: 3, dado: "d8" },
-  A: {
-    nome: "Melhores do Mundo",
-    pax: 150,
-    det: 30,
-    def: 25,
-    atq: 4,
-    dado: "d8",
-  },
-  S: { nome: "Lendas", pax: 250, det: 50, def: 30, atq: 5, dado: "d12" },
+export const TIERS: Record<TierKey, { nome: string; pax: number; det: number; def: number; atq: number; dado: string }> = {
+  D: { nome: 'Ano Um', pax: 40, det: 12, def: 15, atq: 1, dado: 'd6' },
+  C: { nome: 'Herói Local', pax: 60, det: 15, def: 18, atq: 2, dado: 'd6' },
+  B: { nome: 'Titãs', pax: 100, det: 20, def: 21, atq: 3, dado: 'd8' },
+  A: { nome: 'Melhores do Mundo', pax: 150, det: 30, def: 25, atq: 4, dado: 'd8' },
+  S: { nome: 'Lendas', pax: 250, det: 50, def: 30, atq: 5, dado: 'd12' },
 };
 // Maior Grau que o Tier permite num Poder (S = sem limite; o livro vai até o 5)
-export const GRAU_MAX: Record<TierKey, number> = {
-  D: 2,
-  C: 3,
-  B: 4,
-  A: 5,
-  S: 5,
-};
-export const TIER_ORDEM: TierKey[] = ["D", "C", "B", "A", "S"];
+export const GRAU_MAX: Record<TierKey, number> = { D: 2, C: 3, B: 4, A: 5, S: 5 };
+export const TIER_ORDEM: TierKey[] = ['D', 'C', 'B', 'A', 'S'];
 
 export const ATRIBUTOS: { key: AttrKey; label: string }[] = [
-  { key: "potencia", label: "Potência" },
-  { key: "precisao", label: "Precisão" },
-  { key: "agilidade", label: "Agilidade" },
-  { key: "resistencia", label: "Resistência" },
-  { key: "mente", label: "Mente" },
-  { key: "espirito", label: "Espírito" },
+  { key: 'potencia', label: 'Potência' },
+  { key: 'precisao', label: 'Precisão' },
+  { key: 'agilidade', label: 'Agilidade' },
+  { key: 'resistencia', label: 'Resistência' },
+  { key: 'mente', label: 'Mente' },
+  { key: 'espirito', label: 'Espírito' },
 ];
 
-export const CONDICOES = ["Cansado", "Ferido", "K.O."]; // cond: 0 = nenhuma, 1..3 = a marcada
-export const DADOS = ["d6", "d8", "d12"];
+export const CONDICOES = ['Cansado', 'Ferido', 'K.O.']; // cond: 0 = nenhuma, 1..3 = a marcada
+export const DADOS = ['d6', 'd8', 'd12'];
 
 export type Par = { comp: number; mod: number };
 
@@ -84,6 +55,8 @@ export type JluData = {
   habilidades: string[];
   limitacoes: string[];
   tracos: string[];
+  equip_sel?: { id: string; nome: string; pax: number; nota: string; usos?: number }[]; // equipamentos (pode repetir)
+  trein_sel?: { id: string; nome: string; pax: number; grau: number; techs: string[]; extras: number; custo_man?: number | null }[]; // Treinamentos Marciais
   lim_sel?: { id: string; nome: string; nota: string }[]; // limitações da biblioteca
   traco_sel?: { id: string; nome: string; pax: number }[]; // traços da biblioteca
   conh_sel?: { id: string; nome: string; pax: number }[]; // conhecimentos da biblioteca
@@ -95,37 +68,12 @@ export type JluData = {
 export function fichaVazia(): JluData {
   const z = { comp: 0, mod: 0 };
   return {
-    iniciativa_mod: 0,
-    alias: "",
-    tier: "D",
-    pax_total: TIERS.D.pax,
-    pax_disp: TIERS.D.pax,
-    attrs: {
-      potencia: { ...z },
-      precisao: { ...z },
-      agilidade: { ...z },
-      resistencia: { ...z },
-      mente: { ...z },
-      espirito: { ...z },
-    },
-    det_mod: 0,
-    det_atual: null,
-    cond: 0,
-    dado: null,
-    atq_mod: 0,
-    def_mod: 0,
-    bloq_mod: 0,
-    esq_mod: 0,
-    dano_mod: 0,
-    rd: 0,
-    origem: "",
-    arquetipo: "",
-    habilidades: [""],
-    limitacoes: [""],
-    tracos: [""],
-    conhecimentos: [""],
-    poderes: [{ texto: "", pax: 0 }],
-    notas: "",
+    iniciativa_mod: 0, alias: '', tier: 'D', pax_total: TIERS.D.pax, pax_disp: TIERS.D.pax,
+    attrs: { potencia: { ...z }, precisao: { ...z }, agilidade: { ...z }, resistencia: { ...z }, mente: { ...z }, espirito: { ...z } },
+    det_mod: 0, det_atual: null, cond: 0, dado: null,
+    atq_mod: 0, def_mod: 0, bloq_mod: 0, esq_mod: 0, dano_mod: 0, rd: 0,
+    origem: '', arquetipo: '', habilidades: [''], limitacoes: [''], tracos: [''], conhecimentos: [''],
+    poderes: [{ texto: '', pax: 0 }], notas: '',
   };
 }
 
@@ -134,8 +82,7 @@ export function normalizar(d: Partial<JluData> | null | undefined): JluData {
   const v = fichaVazia();
   const x = (d ?? {}) as Partial<JluData>;
   return {
-    ...v,
-    ...x,
+    ...v, ...x,
     attrs: { ...v.attrs, ...(x.attrs ?? {}) },
     cond: Math.min(Math.max(Number(x.cond) || 0, 0), CONDICOES.length), // fichas antigas tinham 6 condições
     habilidades: x.habilidades?.length ? x.habilidades : v.habilidades,
@@ -150,45 +97,35 @@ export function normalizar(d: Partial<JluData> | null | undefined): JluData {
 export function calcular(d: JluData) {
   const t = TIERS[d.tier];
   const a = (k: AttrKey) => d.attrs[k].comp + d.attrs[k].mod;
-  const det = t.det + a("espirito") + d.det_mod;
+  const det = t.det + a('espirito') + a('resistencia') + d.det_mod;
   const def = t.def + d.def_mod;
   // Atributos: +3 custa 5 PAX (arredonda para cima)
-  const paxAtributos = (Object.keys(d.attrs) as AttrKey[]).reduce(
-    (s, k) => s + Math.ceil((Math.max(d.attrs[k].comp, 0) * 5) / 3),
-    0,
-  );
+  const paxAtributos = (Object.keys(d.attrs) as AttrKey[]).reduce((s, k) => s + Math.ceil(Math.max(d.attrs[k].comp, 0) * 5 / 3), 0);
+  // Treinamento Marcial: 6 PAX por Grau (o preço vem da biblioteca) + 3 PAX por técnica adicional
+  const paxTrein = (d.trein_sel ?? []).reduce((s, x) => s + (x.custo_man ?? (Number(x.pax) || 0) * x.grau + 3 * (x.extras || 0)), 0);
+  const paxEquip = (d.equip_sel ?? []).reduce((s, x) => s + (Number(x.pax) || 0), 0);
+  const paxTotal =
+    paxAtributos + paxTrein + paxEquip +
+    d.poderes.reduce((s, p) => s + (Number(p.pax) || 0), 0) +
+    (d.traco_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0) +
+    (d.conh_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0);
   return {
     attr: (k: AttrKey) => a(k),
     det,
     defesa: def,
-    ataque: t.atq + a("precisao") + d.atq_mod,
-    bloqueio: def + a("resistencia") + d.bloq_mod,
-    esquiva: def + a("agilidade") + d.esq_mod,
-    danoPot: a("potencia") + d.dano_mod,
-    danoEsp: a("espirito") + d.dano_mod,
+    ataque: t.atq + a('precisao') + d.atq_mod,
+    bloqueio: def + a('resistencia') + d.bloq_mod,
+    esquiva: def + a('agilidade') + d.esq_mod,
+    danoPot: a('potencia') + d.dano_mod,
+    danoEsp: a('espirito') + d.dano_mod,
     dado: d.dado ?? t.dado,
-    iniciativa: 10 + a("agilidade") + (d.iniciativa_mod ?? 0),
+    iniciativa: 10 + a('agilidade') + (d.iniciativa_mod ?? 0),
     paxAtributos,
-    paxDisp:
-      d.pax_disp_man ??
-      d.pax_total -
-        (paxAtributos +
-          d.poderes.reduce((s, p) => s + (Number(p.pax) || 0), 0) +
-          (d.traco_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0) +
-          (d.conh_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0)),
-    paxGasto:
-      paxAtributos +
-      d.poderes.reduce((s, p) => s + (Number(p.pax) || 0), 0) +
-      (d.traco_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0) +
-      (d.conh_sel ?? []).reduce((s, p) => s + (Number(p.pax) || 0), 0),
+    paxTrein,
+    paxDisp: d.pax_disp_man ?? d.pax_total - paxTotal,
+    paxGasto: paxTotal,
   };
 }
 
 // Habilidades de arquétipo que o Tier permite: 2 no Tier D, +1 nos Tiers B e S
-export const HABS_POR_TIER: Record<TierKey, number> = {
-  D: 2,
-  C: 2,
-  B: 3,
-  A: 3,
-  S: 4,
-};
+export const HABS_POR_TIER: Record<TierKey, number> = { D: 2, C: 2, B: 3, A: 3, S: 4 };

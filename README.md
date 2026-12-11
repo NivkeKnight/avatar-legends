@@ -1,6 +1,6 @@
 # Avatar Legends – Ficha de RPG
 
-Aplicativo para criar e gerenciar ffichas de personagem do RPG Avatar Legends.
+Aplicativo para criar e gerenciar fichas de personagem do RPG Avatar Legends.
 
 🔗 **Demo online:** https://avatar-legends-xi.vercel.app
 
